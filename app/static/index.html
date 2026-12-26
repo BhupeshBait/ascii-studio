@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASCII Studio</title>
+<meta name="description" content="Turn photos, videos and words into ASCII art.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/app.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="brand"><span class="logo" aria-hidden="true">@#</span> ASCII Studio</div>
+  <nav id="nav" aria-label="Main" hidden>
+    <button class="tab" type="button" data-view="studio" aria-current="page">Studio</button>
+    <button class="tab" type="button" data-view="admin" id="adminTab" hidden>Users</button>
+    <button class="tab" type="button" data-view="account">Account</button>
+  </nav>
+  <div class="top-end">
+    <span class="who" id="who"></span>
+    <button class="btn icon" type="button" id="theme" aria-label="Switch to dark theme">
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.500 10.500z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M19.100 4.900l-1.400 1.400M6.300 17.700l-1.400 1.400"/></svg>
+    </button>
+    <button class="btn" type="button" id="logout" hidden>Sign out</button>
+  </div>
+</header>
+
+<main id="main">
+  <!-- shown while we ask the server who you are -->
+  <section id="view-boot" aria-busy="true" aria-label="Loading">
+    <div class="studio"><div class="card skel skel-panel"></div><div class="grid"><div class="card skel skel-card"></div><div class="card skel skel-card"></div></div></div>
+  </section>
+
+  <section id="view-auth" class="narrow" hidden>
+    <h1 id="authTitle">Welcome back</h1>
+    <p class="mut">Turn photos, videos and words into ASCII art.</p>
+    <div class="seg" role="group" aria-label="Sign in or create account" id="authSwitch">
+      <button type="button" id="toLogin" aria-pressed="true">Sign in</button>
+      <button type="button" id="toRegister" aria-pressed="false">Create account</button>
+    </div>
+    <form id="authForm" class="card" novalidate>
+      <label for="username">Username</label>
+      <input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="32" aria-describedby="userErr">
+      <p class="err" id="userErr"></p>
+      <label for="password">Password</label>
+      <div class="pw"><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="128" aria-describedby="passErr"><button type="button" class="btn" data-reveal="password" aria-pressed="false">Show</button></div>
+      <div id="strength" hidden><meter id="meter" min="0" max="4" low="2" high="3" optimum="4" value="0"></meter><span class="hint" id="meterText">At least 10 characters</span></div>
+      <p class="err" id="passErr"></p>
+      <p class="warn" id="caps" hidden>Caps Lock is on.</p>
+      <div id="confirmWrap" hidden>
+        <label for="confirm">Repeat password</label>
+        <input id="confirm" type="password" autocomplete="new-password" maxlength="128" aria-describedby="confErr">
+        <p class="err" id="confErr"></p>
+      </div>
+      <label class="check"><input type="checkbox" id="remember"> Keep me signed in on this device</label>
+      <p class="err" id="authMsg" role="alert"></p>
+      <button class="btn primary wide" id="authGo">Sign in</button>
+    </form>
+  </section>
+
+  <section id="view-studio" hidden>
+    <div class="studio" id="studio">
+      <form id="create" class="card panel" novalidate>
+        <h2>Create</h2>
+        <div class="seg" role="group" aria-label="Source">
+          <button type="button" data-source="image" aria-pressed="true">Image</button>
+          <button type="button" data-source="video" aria-pressed="false">Video</button>
+          <button type="button" data-source="text" aria-pressed="false">Words</button>
+        </div>
+
+        <div id="fileBox">
+          <label class="drop" id="drop">
+            <input type="file" id="file">
+            <img id="preview" alt="Preview of the chosen image" hidden>
+            <strong id="dropTitle">Choose an image or drop it here</strong>
+            <span class="hint" id="dropHint"></span>
+          </label>
+        </div>
+
+        <div id="textBox" hidden>
+          <label for="text">Words to draw</label>
+          <textarea id="text" rows="2" maxlength="120" placeholder="HELLO WORLD"></textarea>
+          <fieldset>
+            <legend>Make</legend>
+            <label class="radio"><input type="radio" name="output" value="image" checked> Image</label>
+            <label class="radio"><input type="radio" name="output" value="video"> Video</label>
+          </fieldset>
+          <div id="animBox" hidden>
+            <label for="animation">Animation</label>
+            <select id="animation">
+              <option value="typewriter">Typewriter</option><option value="rain">Falling rain</option>
+              <option value="wave">Wave</option><option value="zoom">Zoom in</option><option value="pulse">Pulse</option>
+            </select>
+            <label for="seconds">Length: <output id="secondsOut">4</output> seconds</label>
+            <input type="range" id="seconds" min="2" max="15" value="4">
+          </div>
+        </div>
+
+        <fieldset>
+          <legend>Colour</legend>
+          <div class="swatches">
+            <label class="swatch"><input type="radio" name="palette" value="vivid" checked><i class="s-vivid"></i>Vivid</label>
+            <label class="swatch"><input type="radio" name="palette" value="natural"><i class="s-natural"></i>Natural</label>
+            <label class="swatch"><input type="radio" name="palette" value="mono"><i class="s-mono"></i>B &amp; W</label>
+            <label class="swatch"><input type="radio" name="palette" value="matrix"><i class="s-matrix"></i>Matrix</label>
+            <label class="swatch"><input type="radio" name="palette" value="amber"><i class="s-amber"></i>Amber</label>
+            <label class="swatch"><input type="radio" name="palette" value="custom"><i class="s-custom" id="customDot"></i>Custom</label>
+          </div>
+          <div id="customBox" hidden><label for="custom_color">Your colour</label><input type="color" id="custom_color" value="#3b82f6"></div>
+        </fieldset>
+
+        <label for="filter">Filter</label>
+        <select id="filter">
+          <option value="none">None</option><option value="grayscale">Grayscale</option><option value="sepia">Sepia</option>
+          <option value="negative">Negative</option><option value="contrast">High contrast</option><option value="edges">Outlines</option>
+          <option value="soft">Soft</option><option value="warm">Warm</option><option value="cool">Cool</option>
+          <option value="vintage">Vintage</option><option value="posterize">Posterize</option>
+        </select>
+        <p class="hint" id="filterHint" hidden>With a single-colour theme, only the filter's shape and brightness show.</p>
+
+        <fieldset>
+          <legend>Art background</legend>
+          <label class="radio"><input type="radio" name="background" value="dark" checked> Dark</label>
+          <label class="radio"><input type="radio" name="background" value="light"> Light</label>
+        </fieldset>
+
+        <label for="format">Shape</label>
+        <select id="format">
+          <option value="original">Original (words: 16:9)</option>
+          <option value="reels">Reels / Shorts (9:16)</option><option value="story">Story (9:16)</option>
+          <option value="youtube">YouTube (16:9)</option><option value="landscape">Classic (4:3)</option>
+          <option value="square">Square (1:1)</option><option value="portrait">Portrait feed (4:5)</option>
+        </select>
+        <div id="fitBox" hidden>
+          <label for="fit">If the shape differs from the source</label>
+          <select id="fit"><option value="crop">Crop to fill</option><option value="pad">Show everything, add bars</option></select>
+        </div>
+
+        <label for="cols">Detail: <output id="colsOut">120</output> characters per row</label>
+        <input type="range" id="cols" min="40" max="400" step="5" value="120">
+        <label for="charset">Draw with these characters <span class="mut">(optional)</span></label>
+        <input id="charset" maxlength="40" placeholder="e.g. LOVE or 01" spellcheck="false">
+        <label class="check"><input type="checkbox" id="invert"> Invert light and dark</label>
+
+        <p class="err" id="createMsg" role="alert"></p>
+        <button class="btn primary wide" id="go">Create</button>
+      </form>
+
+      <div>
+        <div class="libhead">
+          <h2>Library</h2>
+          <label class="check" id="allWrap" hidden><input type="checkbox" id="all"> Show everyone's</label>
+        </div>
+        <p class="err" id="libMsg" role="alert"></p>
+        <div id="libError" class="empty" hidden><p>Your library could not be loaded.</p><button type="button" class="btn" id="retry">Try again</button></div>
+        <div id="empty" class="empty" hidden>
+          <pre aria-hidden="true">  .-------.
+  |  @#%  |
+  |  :-.  |
+  '-------'</pre>
+          <h3>Nothing here yet</h3>
+          <p id="emptyText">Pick an image, a video or a few words, then press Create.</p>
+          <button type="button" class="btn primary" id="emptyCta">Start with words</button>
+        </div>
+        <div id="jobs" class="grid"></div>
+        <button type="button" class="btn wide" id="more" hidden>Load more</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-admin" hidden>
+    <h1>Users</h1>
+    <p class="mut">Viewers can see and delete their own work. Users can also create. Admins can manage everything.</p>
+    <p class="err" id="adminMsg" role="alert"></p>
+    <div class="card scroll">
+      <table>
+        <thead><tr><th>Username</th><th>Role</th><th>Status</th><th>Items</th><th>Actions</th></tr></thead>
+        <tbody id="users"></tbody>
+      </table>
+    </div>
+    <button type="button" class="btn wide" id="moreUsers" hidden>Load more</button>
+  </section>
+
+  <section id="view-account" class="narrow" hidden>
+    <h1>Account</h1>
+    <form id="pwForm" class="card" novalidate>
+      <label for="cur">Current password</label>
+      <div class="pw"><input id="cur" type="password" autocomplete="current-password" required maxlength="128"><button type="button" class="btn" data-reveal="cur" aria-pressed="false">Show</button></div>
+      <label for="new">New password</label>
+      <div class="pw"><input id="new" type="password" autocomplete="new-password" required maxlength="128"><button type="button" class="btn" data-reveal="new" aria-pressed="false">Show</button></div>
+      <p class="hint">At least 10 characters. Changing it signs out your other devices.</p>
+      <p id="pwMsg" role="status"></p>
+      <button class="btn primary wide">Change password</button>
+    </form>
+    <div class="card gap">
+      <h2>Sessions</h2>
+      <p class="mut">Signed in somewhere you should not be?</p>
+      <button type="button" class="btn danger" id="logoutAll">Sign out on all devices</button>
+    </div>
+  </section>
+</main>
+
+<dialog id="viewer" aria-labelledby="viewTitle">
+  <div class="viewhead"><h2 id="viewTitle"></h2><button type="button" class="btn" id="close">Close</button></div>
+  <div id="viewMedia" class="viewmedia"></div>
+  <div class="actions" id="viewActions"></div>
+  <p class="hint" id="viewMsg" role="status"></p>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

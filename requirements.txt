@@ -1,0 +1,14 @@
+# ffmpeg must also be installed on the system.
+fastapi==0.168.5
+uvicorn[standard]==0.55.0
+python-multipart==0.0.36
+python-dotenv==1.2.4
+sqlalchemy==2.1.10
+pymysql==1.2.4
+cryptography==50.0.1
+psycopg[binary]==3.3.11
+argon2-cffi==25.1.0
+brotli==1.2.1
+opencv-python-headless==5.0.0.93
+numpy==2.5.3
+pillow==13.0.0
